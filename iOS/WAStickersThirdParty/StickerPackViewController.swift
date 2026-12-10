@@ -6,6 +6,7 @@
 // LICENSE file in the root directory of this source tree.
 //
 
+import AVFoundation
 import UIKit
 
 class StickerPackViewController: UIViewController, UICollectionViewDataSource, UICollectionViewDelegate, UICollectionViewDelegateFlowLayout {
@@ -27,6 +28,7 @@ class StickerPackViewController: UIViewController, UICollectionViewDataSource, U
 
     private var bottomGradientView: GradientView = GradientView(topColor: UIColor.white.withAlphaComponent(0.0), bottomColor: UIColor.white)
     private var topDivider: UIView = UIView()
+    private var soundPlayer: AVAudioPlayer?
 
     private var portraitOrientation: Bool {
         let currentOrientation = UIDevice.current.orientation
@@ -254,12 +256,29 @@ class StickerPackViewController: UIViewController, UICollectionViewDataSource, U
         actionSheet.addAction(UIAlertAction(title: "Share via", style: .default, handler: { _ in
             self.showShareSheet(withSticker: sticker)
         }))
+        // AVAudioPlayer can't play Ogg Opus, so the sample only previews M4A sounds.
+        // WhatsApp imports and plays both formats.
+        if let soundData = sticker.soundData, soundData.type == .m4a {
+            actionSheet.addAction(UIAlertAction(title: "Play Sound", style: .default, handler: { _ in
+                self.playSound(soundData)
+            }))
+        }
         actionSheet.addAction(UIAlertAction(title: "Cancel", style: .cancel))
 
         if let stickerImage = sticker.imageData.image {
             actionSheet.addImageView(withImage: stickerImage, animated: sticker.imageData.animated)
         }
         present(actionSheet, animated: true)
+    }
+
+    func playSound(_ soundData: SoundData) {
+        do {
+            try AVAudioSession.sharedInstance().setCategory(.playback)
+            soundPlayer = try AVAudioPlayer(data: soundData.data)
+            soundPlayer?.play()
+        } catch {
+            print("Can't preview the sticker sound: \(error)")
+        }
     }
 
     func showShareSheet(withSticker sticker: Sticker) {

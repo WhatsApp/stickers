@@ -92,9 +92,10 @@ class Sticker {
     let imageData: ImageData
     let emojis: [String]?
     let accessibilityText: String?
+    let soundData: SoundData?
 
     var bytesSize: Int64 {
-        return imageData.bytesSize
+        return imageData.bytesSize + (soundData?.bytesSize ?? 0)
     }
 
     /**
@@ -103,6 +104,7 @@ class Sticker {
      *  - Parameter filename: name of the image in the bundle, including extension. Must be either png or webp.
      *  - Parameter emojis: emojis associated with this sticker.
      *  - Parameter accessibilityText: accessibility text associated with this sticker.
+     *  - Parameter soundFileName: optional name of the sticker's sound in the bundle, including extension. Must be either opus or m4a.
      *
      *  - Throws:
      - .fileNotFound if file has not been found
@@ -113,13 +115,20 @@ class Sticker {
      - .tooManyEmojis if there are too many emojis assigned to the sticker
      - .minFrameDurationTooShort if the minimum frame duration is too short (less than 8ms)
      - .totalAnimationDurationTooLong if the total animation duration is too long (more than 10s)
+     - All exceptions from SoundData.soundDataIfCompliant(contentsOfFile:)
      */
     init(
         contentsOfFile filename: String,
         emojis: [String]?,
-        accessibilityText: String?
+        accessibilityText: String?,
+        soundFileName: String? = nil
     ) throws {
         self.imageData = try ImageData.imageDataIfCompliant(contentsOfFile: filename, isTray: false)
+        if let soundFileName = soundFileName, !soundFileName.isEmpty {
+            self.soundData = try SoundData.soundDataIfCompliant(contentsOfFile: soundFileName)
+        } else {
+            self.soundData = nil
+        }
         self.emojis = try StickerEmojis.canonicalizedEmojis(rawEmojis: emojis)
         self.accessibilityText = try StickerAccessibilityText.accessibilityTextIfCompliant(
             accessibilityText: accessibilityText,
@@ -134,6 +143,7 @@ class Sticker {
      *  - Parameter type: format type of the sticker (png or webp)
      *  - Parameter emojis: array of emojis associated with this sticker.
      *  - Parameter accessibilityText: accessibility text associated with this sticker.
+     *  - Parameter soundData: optional sound of this sticker. Must be Ogg Opus or M4A encoded data.
      *
      *  - Throws:
      - .imageTooBig if the image file size is above the supported limit (100KB for static, 500KB for animated)
@@ -142,14 +152,21 @@ class Sticker {
      - .tooManyEmojis if there are too many emojis assigned to the sticker
      - .minFrameDurationTooShort if the minimum frame duration is too short (less than 8ms)
      - .totalAnimationDurationTooLong if the total animation duration is too long (more than 10s)
+     - All exceptions from SoundData.soundDataIfCompliant(rawData:extensionType:)
      */
     init(
         imageData: Data,
         type: ImageDataExtension,
         emojis: [String]?,
-        accessibilityText: String?
+        accessibilityText: String?,
+        soundData: Data? = nil
     ) throws {
         self.imageData = try ImageData.imageDataIfCompliant(rawData:imageData, extensionType: type, isTray: false)
+        if let soundData = soundData {
+            self.soundData = try SoundData.soundDataIfCompliant(rawData: soundData)
+        } else {
+            self.soundData = nil
+        }
         self.emojis = try StickerEmojis.canonicalizedEmojis(rawEmojis: emojis)
         self.accessibilityText = try StickerAccessibilityText.accessibilityTextIfCompliant(
             accessibilityText: accessibilityText,

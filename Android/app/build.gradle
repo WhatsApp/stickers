@@ -9,9 +9,9 @@
 apply plugin: 'com.android.application'
 
 android {
-    //the compression of webp file during build causes problem with FileDescriptor in ContentProvider.
+    //the compression of webp and sound files during build causes problem with FileDescriptor in ContentProvider.
     aaptOptions {
-        noCompress "webp"
+        noCompress "webp", "opus", "m4a"
     }
     compileSdkVersion 30
     defaultConfig {

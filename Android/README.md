@@ -26,6 +26,7 @@ We recommend you refer to the FAQ at https://faq.whatsapp.com/general/26000226 f
 * Each static sticker must be less than or equal to 100KB and each animated sticker must be less than or equal to 500KB. See the section [Tips for Reducing File Size](#tips-for-reducing-file-size) below.
 * Animated stickers must have frames with minimum duration of 8ms. Animation duration should be less than or equal to 10 seconds total.
 * For animated stickers, the first frame should say it all - WhatsApp ends the animation on the first frame after looping so please make sure your first frame is the complete image of your sticker and adjust the sequence of the stickers accordingly so users don’t see a jumpy experience going from the last to first frame. Ex. A sticker that animated “Hi!” should have the first frame show all words “Hi!”.
+* Stickers can optionally have a sound. See the section [Sticker sounds](#sticker-sounds) below.
 * Sticker Picker/Tray Icon
     * Provide an image that will be used to represent your sticker pack in the WhatsApp sticker picker/tray 
     * This image should be static and 96 x 96 pixels
@@ -46,6 +47,32 @@ Your sticker art must be in the WebP format. We recommend using the tools you're
 * Use [cwebp](https://developers.google.com/speed/webp/), a command line tool
 * Use [squoosh](https://squoosh.app/), an online browser tool, by the Google Chrome Labs
 
+### Sticker sounds
+Each sticker can optionally have one sound that plays when people tap the sticker in WhatsApp. Users add the pack the same way as any other pack. A pack can mix stickers with and without sounds, but the rule against mixing static and animated stickers still applies.
+
+Sticker sounds need WhatsApp for Android version 2.26.48.10 or above. To test importing a pack with sounds, make sure the device has at least this version of WhatsApp installed.
+
+* Sounds must be Opus audio in an Ogg container with the `.opus` extension, or AAC audio in an MP4 container with the `.m4a` extension. The extension must match the file's actual format.
+* We recommend Opus (`.opus`) sounds. They work the same way in WhatsApp for Android and iOS.
+* `.m4a` sounds must not contain an edit list. Many encoders add one by default; with ffmpeg, pass `-use_editlist 0` as in the example below.
+* Each sound must be 1MB or smaller. We recommend 100KB or smaller: a 10-second mono Opus sound at 32 kbps is about 40KB.
+* Each sound must be 10 seconds or shorter. Short sounds work best.
+* We recommend mono audio with normalized loudness, so your sounds aren't much louder or quieter than other stickers.
+* Sound file names must be at most 128 characters long and can't contain `/` or `..`.
+* On versions of WhatsApp that support sticker sounds, if any sound in a pack can't be read or fails these checks, WhatsApp rejects the whole pack. Earlier versions of WhatsApp ignore sounds and add the pack without them.
+
+You can create a sound file with [ffmpeg](https://ffmpeg.org/), for example:
+
+```
+ffmpeg -i input.wav -ac 1 -ar 48000 -af loudnorm -c:a libopus -b:a 32k -map_metadata -1 my_sound.opus
+ffmpeg -i input.wav -ac 1 -af loudnorm -c:a aac -b:a 64k -use_editlist 0 -map_metadata -1 my_sound.m4a
+```
+
+#### Known issues
+* WhatsApp for Android doesn't accept `.m4a` sounds that contain an edit list. Use Opus, or encode `.m4a` sounds without one (with ffmpeg, pass `-use_editlist 0`).
+
+Only use sounds you created or have the rights to use.
+
 ## How to create a sticker app
 
 ### Overview
@@ -54,6 +81,7 @@ If you would like to create a sticker app using the sample app, you only have to
 * After downloading this repo, open the sample app's Android folder in [Android Studio](https://developer.android.com/studio/). If you are new to Android development, visit https://developer.android.com/training/basics/firstapp/index.html for more information on setting up your Android development environment.
 * Navigate to SampleStickerApp/app/src/main/assets in Android Studio. 
 * Inside the assets folder, folder 1 contains a number of sample sticker art files. Replace these with your own sticker files.
+* If your stickers have sounds, place the sound files in the same folder as the sticker files. The sample pack includes two sample sounds, `cuppy_chime.opus` and `cuppy_giggle.m4a`.
 * Also replace the sample tray icon PNG with your own tray icon. 
 * If you'd like to have more than 1 sticker pack in your app, simply create a folder named "2" or "3", etc. within the assets folder and place your art and tray icon in there. 
 
@@ -64,7 +92,7 @@ You must also modify the contents.json file in SampleStickerApp/app/src/main/ass
 * `identifier`: The identifier should be unique and can be alphanumeric: a-z, A-Z, 0-9, and the following characters are also allowed "_", "-", "." and " ". The identifier should be less than 128 characters.
 * `publisher`: name of the publisher of the pack (128 characters max) 
 * Replace the "image_file" value with the file name of your sticker image. It must have both the file name and extension. The ordering of the files in the JSON will dictate the ordering of your stickers in your pack. 
-* `image_data_version` : an overall representation of the version of the stickers and tray icon. When you update stickers or tray icon in your pack, please update this string, this will tell WhatsApp that the pack has new content and update the stickers on WhatsApp side.
+* `image_data_version` : an overall representation of the version of the stickers, sticker sounds and tray icon. When you update stickers, sticker sounds or tray icon in your pack, please update this string, this will tell WhatsApp that the pack has new content and update the stickers on WhatsApp side. This includes adding, replacing or removing a sound, even if the sticker image didn't change.
 * `android_play_store_link` and `ios_app_store_link` (optional fields): here you can put the URL to your sticker app in the Google Play Store and Apple App Store (if you have an iOS version of your sticker app). If you provide these URLs, users who receive a sticker from your app in WhatsApp can tap on it to view your sticker app in the respective App Stores. On Android, the URL follows the format https://play.google.com/store/apps/details?id=com.example where "com.example" is your app's package name.
 * `emojis` (required): Add up to a maximum of three emoji for each sticker file. Select emoji that best describe or represent that sticker file. For example, if the sticker is portraying love, you may choose to add a heart emoji like 💕. If your sticker portrays pizza, you may want to add the pizza slice emoji 🍕. This will help users discover your stickers on WhatsApp through the search function and categories. Please see the list of emoji you can use to tag for the emotion categories: https://github.com/WhatsApp/stickers/wiki/Tag-your-stickers-with-Emojis
 * `accessibility_text` (optional): You can add an accessibility label for each sticker file. An accessibility label is a short text string that describes what the sticker expresses. This text string can be changed into speech for people using a screenreader. For example: “A laughing, white cup is under four yellow stars and a yellow beam of light. It contains a brown drink.” You can see more examples of accessibility labels here:
@@ -82,8 +110,9 @@ You must also modify the contents.json file in SampleStickerApp/app/src/main/ass
   - Avoid including emoji as part of this text.
 
 * `animated_sticker_pack`: boolean value to indicate whether the sticker pack is animated (required for animated sticker packs, optional for static sticker packs)
+* `sound_file` (optional): the file name of the sticker's sound, including the extension, for example `"sound_file": "cuppy_chime.opus"`. Leave it out for stickers without a sound. See [Sticker sounds](#sticker-sounds) for the requirements.
 
-The following fields are optional: `ios_app_store_link`, `android_play_store_link`, `publisher_website`, `privacy_policy_website`, `license_agreement_website`, `accessibility_text`
+The following fields are optional: `ios_app_store_link`, `android_play_store_link`, `publisher_website`, `privacy_policy_website`, `license_agreement_website`, `accessibility_text`, `sound_file`
 
 The following fields are *deprecated*: `avoid_cache`. As of version 2.25.9.78 WhatsApp will ignore this flag and always cache stickers.
 
@@ -125,8 +154,8 @@ The ContentProvider in the sample app is [StickerContentProvider](app/src/main/j
 
 1. `<authority>/metadata`, this returns information about all the sticker packs in your app. Replace `<authority>` with the actual authority string. In the sample app, it is `com.example.samplestickerapp.stickercontentprovider`
 2. `<authority>/metadata/<pack_identifier>`, this returns information about a single pack. Replace `<pack_identifier>` with the actual identifier of the pack. In the sample app, it is `1`.
-3. `<authority>/stickers/<pack_identifier>`, this returns information about the  stickers in a pack. The returned information includes the sticker file name, emoji and accessibility label associated with the sticker.
-4. `<authority>/stickers_asset/<pack_identifier>/<sticker_file_name>`, this returns the binary information of the sticker: `AssetFileDescriptor`, which points to the asset file for the sticker. Replace `<sticker_file_name>` with the actual sticker file name that should be fetched.
+3. `<authority>/stickers/<pack_identifier>`, this returns information about the  stickers in a pack. The returned information includes the sticker file name, emoji and accessibility label associated with the sticker, and optionally the file name of the sticker's sound (see [Sticker sounds in the ContentProvider](#sticker-sounds-in-the-contentprovider)).
+4. `<authority>/stickers_asset/<pack_identifier>/<sticker_file_name>`, this returns the binary information of the sticker: `AssetFileDescriptor`, which points to the asset file for the sticker. Replace `<sticker_file_name>` with the actual sticker file name that should be fetched. WhatsApp also fetches sticker sounds through this API.
 
 The ContentProvider needs to have a read permission of `com.whatsapp.sticker.READ` in `AndroidManifest.xml`. It also needs to be exported and enabled. See below for an example:
 
@@ -136,6 +165,15 @@ The ContentProvider needs to have a read permission of `com.whatsapp.sticker.REA
             android:enabled="true"
             android:exported="true"
             android:readPermission="com.whatsapp.sticker.READ" />
+#### Sticker sounds in the ContentProvider
+To give a sticker a sound, add the optional `sticker_sound_file_name` column to the cursor returned by `<authority>/stickers/<pack_identifier>`, and serve the sound file through `<authority>/stickers_asset/<pack_identifier>/<sound_file_name>`, the same way as sticker files. See `STICKER_SOUND_FILE_NAME_IN_QUERY` in [StickerContentProvider](app/src/main/java/com/example/samplestickerapp/StickerContentProvider.java).
+
+* For a sticker without a sound, return `null` or an empty string in that column. Providers that don't have the column at all keep working; their stickers have no sound.
+* The file name must end in `.opus` or `.m4a` and meet the requirements in [Sticker sounds](#sticker-sounds).
+* Earlier versions of WhatsApp don't read this column, so adding it doesn't affect them.
+* Remember to update `image_data_version` whenever you add, replace or remove a sound.
+* If you serve sounds from your app's assets with `AssetManager.openFd`, the files must be stored uncompressed in the APK. The sample app does this with `noCompress "webp", "opus", "m4a"` in [app/build.gradle](app/build.gradle).
+
 #### Expose files that are stored internally as stickers through ContentProvider
 If you would like to expose files saved internally or externally and serve these files as sticker. It is possible, but please follow the guidelines in 'Sticker art and app requirements' to make sure the files meets these requirements. As to how to do that, you can take a look at the following code snippet to get an understanding of how that can be done. 
 
@@ -188,7 +226,7 @@ Your app can only query whether the packs it provides have been added and it can
 ### Update image data version
 In a recent update, image data version (image_data_version in contents.json) was introduced, this is a way to tell WhatsApp whether your app has new content or not.
 
-If you update your stickers, add new stickers to a pack, you should update this value.
+If you update your stickers, add new stickers to a pack, or add, replace or remove a sticker's sound, you should update this value.
 
 If your app allows users to add/update/delete stickers from a pack, you should update the value after users have made changes.
 

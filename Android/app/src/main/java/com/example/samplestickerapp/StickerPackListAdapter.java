@@ -67,8 +67,11 @@ public class StickerPackListAdapter extends RecyclerView.Adapter<StickerPackList
         //if this sticker pack contains less stickers than the max, then take the smaller size.
         int actualNumberOfStickersToShow = Math.min(maxNumberOfStickersInARow, pack.getStickers().size());
         for (int i = 0; i < actualNumberOfStickersToShow; i++) {
-            final SimpleDraweeView rowImage = (SimpleDraweeView) LayoutInflater.from(context).inflate(R.layout.sticker_packs_list_image_item, viewHolder.imageRowView, false);
-            rowImage.setImageURI(StickerPackLoader.getStickerAssetUri(pack.identifier, pack.getStickers().get(i).imageFileName));
+            final View rowImage = LayoutInflater.from(context).inflate(R.layout.sticker_packs_list_image_item, viewHolder.imageRowView, false);
+            final Sticker sticker = pack.getStickers().get(i);
+            final SimpleDraweeView stickerImage = rowImage.findViewById(R.id.sticker_pack_list_item_image);
+            stickerImage.setImageURI(StickerPackLoader.getStickerAssetUri(pack.identifier, sticker.imageFileName));
+            rowImage.findViewById(R.id.sticker_pack_list_item_sound_badge).setVisibility(sticker.hasSound() ? View.VISIBLE : View.GONE);
             final LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) rowImage.getLayoutParams();
             final int marginBetweenImages = minMarginBetweenImages - lp.leftMargin - lp.rightMargin;
             if (i != actualNumberOfStickersToShow - 1 && marginBetweenImages > 0) { //do not set the margin for the last image
