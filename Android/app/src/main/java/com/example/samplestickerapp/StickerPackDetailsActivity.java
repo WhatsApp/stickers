@@ -169,6 +169,9 @@ public class StickerPackDetailsActivity extends AddStickerPackActivity {
     @Override
     protected void onPause() {
         super.onPause();
+        if (stickerPreviewAdapter != null) {
+            stickerPreviewAdapter.stopSound();
+        }
         if (whiteListCheckAsyncTask != null && !whiteListCheckAsyncTask.isCancelled()) {
             whiteListCheckAsyncTask.cancel(true);
         }

@@ -53,6 +53,12 @@ public class StickerContentProvider extends ContentProvider {
     public static final String STICKER_FILE_NAME_IN_QUERY = "sticker_file_name";
     public static final String STICKER_FILE_EMOJI_IN_QUERY = "sticker_emoji";
     public static final String STICKER_FILE_ACCESSIBILITY_TEXT_IN_QUERY = "sticker_accessibility_text";
+    /**
+     * Optional. The file name of the sticker's sound (.opus or .m4a). WhatsApp reads the sound through the same
+     * stickers_asset/{identifier}/{sound file name} route as the sticker image. Return null or an empty string for a
+     * sticker without a sound. Older WhatsApp versions ignore this column.
+     */
+    public static final String STICKER_SOUND_FILE_NAME_IN_QUERY = "sticker_sound_file_name";
     private static final String CONTENT_FILE_NAME = "contents.json";
 
     public static final Uri AUTHORITY_URI = new Uri.Builder().scheme(ContentResolver.SCHEME_CONTENT).authority(BuildConfig.CONTENT_PROVIDER_AUTHORITY).appendPath(StickerContentProvider.METADATA).build();
@@ -73,6 +79,8 @@ public class StickerContentProvider extends ContentProvider {
     private static final int STICKERS_ASSET_CODE = 4;
 
     private static final int STICKER_PACK_TRAY_ICON_CODE = 5;
+
+    private static final int STICKER_SOUND_ASSET_CODE = 6;
 
     private List<StickerPack> stickerPackList;
 
@@ -96,6 +104,9 @@ public class StickerContentProvider extends ContentProvider {
             MATCHER.addURI(authority, STICKERS_ASSET + "/" + stickerPack.identifier + "/" + stickerPack.trayImageFile, STICKER_PACK_TRAY_ICON_CODE);
             for (Sticker sticker : stickerPack.getStickers()) {
                 MATCHER.addURI(authority, STICKERS_ASSET + "/" + stickerPack.identifier + "/" + sticker.imageFileName, STICKERS_ASSET_CODE);
+                if (sticker.hasSound()) {
+                    MATCHER.addURI(authority, STICKERS_ASSET + "/" + stickerPack.identifier + "/" + sticker.soundFileName, STICKER_SOUND_ASSET_CODE);
+                }
             }
         }
 
@@ -121,8 +132,8 @@ public class StickerContentProvider extends ContentProvider {
     @Override
     public AssetFileDescriptor openAssetFile(@NonNull Uri uri, @NonNull String mode) {
         final int matchCode = MATCHER.match(uri);
-        if (matchCode == STICKERS_ASSET_CODE || matchCode == STICKER_PACK_TRAY_ICON_CODE) {
-            return getImageAsset(uri);
+        if (matchCode == STICKERS_ASSET_CODE || matchCode == STICKER_PACK_TRAY_ICON_CODE || matchCode == STICKER_SOUND_ASSET_CODE) {
+            return getAsset(uri);
         }
         return null;
     }
@@ -142,6 +153,8 @@ public class StickerContentProvider extends ContentProvider {
                 return "image/webp";
             case STICKER_PACK_TRAY_ICON_CODE:
                 return "image/png";
+            case STICKER_SOUND_ASSET_CODE:
+                return getSoundMimeType(uri.getLastPathSegment());
             default:
                 throw new IllegalArgumentException("Unknown URI: " + uri);
         }
@@ -218,11 +231,11 @@ public class StickerContentProvider extends ContentProvider {
     @NonNull
     private Cursor getStickersForAStickerPack(@NonNull Uri uri) {
         final String identifier = uri.getLastPathSegment();
-        MatrixCursor cursor = new MatrixCursor(new String[]{STICKER_FILE_NAME_IN_QUERY, STICKER_FILE_EMOJI_IN_QUERY, STICKER_FILE_ACCESSIBILITY_TEXT_IN_QUERY});
+        MatrixCursor cursor = new MatrixCursor(new String[]{STICKER_FILE_NAME_IN_QUERY, STICKER_FILE_EMOJI_IN_QUERY, STICKER_FILE_ACCESSIBILITY_TEXT_IN_QUERY, STICKER_SOUND_FILE_NAME_IN_QUERY});
         for (StickerPack stickerPack : getStickerPackList()) {
             if (identifier.equals(stickerPack.identifier)) {
                 for (Sticker sticker : stickerPack.getStickers()) {
-                    cursor.addRow(new Object[]{sticker.imageFileName, TextUtils.join(",", sticker.emojis), sticker.accessibilityText});
+                    cursor.addRow(new Object[]{sticker.imageFileName, TextUtils.join(",", sticker.emojis), sticker.accessibilityText, sticker.soundFileName});
                 }
             }
         }
@@ -230,7 +243,7 @@ public class StickerContentProvider extends ContentProvider {
         return cursor;
     }
 
-    private AssetFileDescriptor getImageAsset(Uri uri) throws IllegalArgumentException {
+    private AssetFileDescriptor getAsset(Uri uri) throws IllegalArgumentException {
         AssetManager am = Objects.requireNonNull(getContext()).getAssets();
         final List<String> pathSegments = uri.getPathSegments();
         if (pathSegments.size() != 3) {
@@ -251,7 +264,7 @@ public class StickerContentProvider extends ContentProvider {
                     return fetchFile(uri, am, fileName, identifier);
                 } else {
                     for (Sticker sticker : stickerPack.getStickers()) {
-                        if (fileName.equals(sticker.imageFileName)) {
+                        if (fileName.equals(sticker.imageFileName) || fileName.equals(sticker.soundFileName)) {
                             return fetchFile(uri, am, fileName, identifier);
                         }
                     }
@@ -270,6 +283,14 @@ public class StickerContentProvider extends ContentProvider {
         }
     }
 
+
+    @NonNull
+    static String getSoundMimeType(@Nullable String soundFileName) {
+        if (soundFileName != null && soundFileName.endsWith(".m4a")) {
+            return "audio/mp4";
+        }
+        return "audio/ogg";
+    }
 
     @Override
     public int delete(@NonNull Uri uri, @Nullable String selection, String[] selectionArgs) {

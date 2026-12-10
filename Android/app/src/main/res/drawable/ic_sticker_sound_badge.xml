@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A waveform badge that marks a sticker with a sound. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="20dp"
+    android:viewportWidth="20"
+    android:viewportHeight="20">
+    <path
+        android:fillColor="#99000000"
+        android:pathData="M0,10a10,10 0,1 1,20 0a10,10 0,1 1,-20 0z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M4.00,8.00a0.80,0.80 0,0 1,0.80,0.80v2.40a0.80,0.80 0,0 1,-1.60,0v-2.40a0.80,0.80 0,0 1,0.80,-0.80z M7.00,6.00a0.80,0.80 0,0 1,0.80,0.80v6.40a0.80,0.80 0,0 1,-1.60,0v-6.40a0.80,0.80 0,0 1,0.80,-0.80z M10.00,4.50a0.80,0.80 0,0 1,0.80,0.80v9.40a0.80,0.80 0,0 1,-1.60,0v-9.40a0.80,0.80 0,0 1,0.80,-0.80z M13.00,6.00a0.80,0.80 0,0 1,0.80,0.80v6.40a0.80,0.80 0,0 1,-1.60,0v-6.40a0.80,0.80 0,0 1,0.80,-0.80z M16.00,8.00a0.80,0.80 0,0 1,0.80,0.80v2.40a0.80,0.80 0,0 1,-1.60,0v-2.40a0.80,0.80 0,0 1,0.80,-0.80z" />
+</vector>

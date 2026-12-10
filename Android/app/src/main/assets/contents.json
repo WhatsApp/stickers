@@ -7,7 +7,7 @@
       "name": "Cuppy",
       "publisher": "Jane Doe",
       "tray_image_file": "tray_Cuppy.png",
-      "image_data_version": "1",
+      "image_data_version": "2",
       "avoid_cache": false,
       "publisher_email": "",
       "publisher_website": "",
@@ -21,7 +21,8 @@
             "🙂",
             "😀"
           ],
-          "accessibility_text": "A smiling, white cup contains a brown drink."
+          "accessibility_text": "A smiling, white cup contains a brown drink.",
+          "sound_file": "cuppy_chime.opus"
         },
         {
           "image_file": "02_Cuppy_lol.webp",
@@ -30,7 +31,8 @@
             "😄",
             "😀"
           ],
-          "accessibility_text": "A laughing, white cup is tilted to the right and contains a brown drink."
+          "accessibility_text": "A laughing, white cup is tilted to the right and contains a brown drink.",
+          "sound_file": "cuppy_giggle.m4a"
         },
         {
           "image_file": "03_Cuppy_rofl.webp",

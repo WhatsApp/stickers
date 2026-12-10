@@ -8,17 +8,22 @@
 
 package com.example.samplestickerapp;
 
+import android.media.MediaPlayer;
 import android.net.Uri;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.facebook.drawee.backends.pipeline.Fresco;
 import com.facebook.drawee.interfaces.DraweeController;
 import com.facebook.drawee.view.SimpleDraweeView;
+
+import java.io.IOException;
 
 public class StickerPreviewAdapter extends RecyclerView.Adapter<StickerPreviewViewHolder> {
 
@@ -37,6 +42,8 @@ public class StickerPreviewAdapter extends RecyclerView.Adapter<StickerPreviewVi
     private final LayoutInflater layoutInflater;
     private RecyclerView recyclerView;
     private View clickedStickerPreview;
+    @Nullable
+    private MediaPlayer soundPlayer;
     float expandedViewLeftX;
     float expandedViewTopY;
 
@@ -76,6 +83,7 @@ public class StickerPreviewAdapter extends RecyclerView.Adapter<StickerPreviewVi
         stickerPreviewViewHolder.stickerPreviewView.setImageResource(errorResource);
         stickerPreviewViewHolder.stickerPreviewView.setImageURI(StickerPackLoader.getStickerAssetUri(stickerPack.identifier, stickerPack.getStickers().get(i).imageFileName));
         stickerPreviewViewHolder.stickerPreviewView.setOnClickListener(v -> expandPreview(i, stickerPreviewViewHolder.stickerPreviewView));
+        stickerPreviewViewHolder.soundBadgeView.setVisibility(stickerPack.getStickers().get(i).hasSound() ? View.VISIBLE : View.GONE);
     }
 
     @Override
@@ -181,6 +189,37 @@ public class StickerPreviewAdapter extends RecyclerView.Adapter<StickerPreviewVi
             recyclerView.setAlpha(EXPANDED_STICKER_PREVIEW_BACKGROUND_ALPHA);
 
             expandedStickerPreview.setOnClickListener(v -> hideExpandedStickerPreview());
+
+            final Sticker sticker = stickerPack.getStickers().get(position);
+            if (sticker.hasSound()) {
+                playSound(sticker.soundFileName);
+            }
+        }
+    }
+
+    private void playSound(@NonNull String soundFileName) {
+        stopSound();
+        final MediaPlayer player = new MediaPlayer();
+        try {
+            player.setDataSource(expandedStickerPreview.getContext(), StickerPackLoader.getStickerAssetUri(stickerPack.identifier, soundFileName));
+            player.setOnPreparedListener(MediaPlayer::start);
+            player.setOnCompletionListener(mp -> stopSound());
+            player.setOnErrorListener((mp, what, extra) -> {
+                stopSound();
+                return true;
+            });
+            player.prepareAsync();
+            soundPlayer = player;
+        } catch (IOException | RuntimeException e) {
+            Log.e("StickerPreviewAdapter", "cannot play sticker sound: " + soundFileName, e);
+            player.release();
+        }
+    }
+
+    void stopSound() {
+        if (soundPlayer != null) {
+            soundPlayer.release();
+            soundPlayer = null;
         }
     }
 
@@ -190,6 +229,7 @@ public class StickerPreviewAdapter extends RecyclerView.Adapter<StickerPreviewVi
             expandedStickerPreview.setVisibility(View.INVISIBLE);
             recyclerView.setAlpha(COLLAPSED_STICKER_PREVIEW_BACKGROUND_ALPHA);
         }
+        stopSound();
     }
 
     private boolean isStickerPreviewExpanded() {

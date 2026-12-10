@@ -108,17 +108,23 @@ class StickerPackManager {
                 for sticker in stickers {
                     let emojis: [String]? = sticker["emojis"] as? [String]
                     let accessibilityText: String? = sticker["accessibility_text"] as? String
+                    // Optional. The name of a bundled sound file. It is not sent to WhatsApp; the sound's bytes are sent as "sound_data".
+                    let soundFileName: String? = sticker["sound_file"] as? String
 
                     let filename = sticker["image_file"] as! String
                     do {
                         try stickerPack!.addSticker(
                             contentsOfFile: filename,
                             emojis: emojis,
-                            accessibilityText: accessibilityText
+                            accessibilityText: accessibilityText,
+                            soundFileName: soundFileName
                         )
                     } catch StickerPackError.stickersNumOutsideAllowableRange {
                         fatalError("Sticker count outside the allowable limit (\(Limits.MaxStickersPerPack) stickers per pack).")
                     } catch StickerPackError.fileNotFound {
+                        if let soundFileName = soundFileName {
+                            fatalError("\(filename) or its sound \(soundFileName) not found.")
+                        }
                         fatalError("\(filename) not found.")
                     } catch StickerPackError.unsupportedImageFormat(let imageFormat) {
                         fatalError("\(filename): \(imageFormat) is not a supported format.")
@@ -142,6 +148,17 @@ class StickerPackManager {
                         fatalError("Animated sticker pack contains static stickers.")
                     } catch StickerPackError.staticStickerPackWithAnimatedStickers {
                         fatalError("Static sticker pack contains animated stickers.")
+                    } catch StickerPackError.unsupportedSoundFormat(let soundFormat) {
+                        fatalError("\(soundFileName ?? filename): \(soundFormat) is not a supported sound format. Use Ogg Opus (.opus) or AAC (.m4a).")
+                    } catch StickerPackError.soundTooBig(let soundFileSize) {
+                        fatalError("\(soundFileName ?? filename): \(soundFileSize) bytes is bigger than the max sound file size (\(Limits.MaxSoundFileSize) bytes).")
+                    } catch StickerPackError.soundTooLong(let soundDuration) {
+                        let roundedDuration = round(soundDuration)
+                        fatalError("\(soundFileName ?? filename): \(roundedDuration) ms is longer than the max sound duration (\(Limits.MaxSoundDurationMS) ms).")
+                    } catch StickerPackError.soundHasEditList {
+                        fatalError("\(soundFileName ?? filename): .m4a sounds must not contain an edit list. With ffmpeg, add -use_editlist 0.")
+                    } catch StickerPackError.invalidSound {
+                        fatalError("\(soundFileName ?? filename) is not a valid sound file, or its format doesn't match its extension.")
                     } catch {
                         fatalError(error.localizedDescription)
                     }

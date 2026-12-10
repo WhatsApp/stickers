@@ -85,6 +85,9 @@
 		8AC234BB2146F65500E3667B /* 17_Cuppy_tired.png in Resources */ = {isa = PBXBuildFile; fileRef = 8AC234A22146F65400E3667B /* 17_Cuppy_tired.png */; };
 		8AC235042149FA3000E3667B /* 11_Cuppy_upset.png in Resources */ = {isa = PBXBuildFile; fileRef = 8AC235032149FA2F00E3667B /* 11_Cuppy_upset.png */; };
 		8ACB6A981FE9CB7700A564BB /* Limits.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8ACB6A971FE9CB7700A564BB /* Limits.swift */; };
+		7DC65736BB7BAE0038C33516 /* SoundData.swift in Sources */ = {isa = PBXBuildFile; fileRef = B74A45AF97FBA3E3D644295D /* SoundData.swift */; };
+		60AE1742EC8A0062E5EC0287 /* cuppy_chime.opus in Resources */ = {isa = PBXBuildFile; fileRef = 506E9DB45113A7AFD138C20C /* cuppy_chime.opus */; };
+		C5D6F6776DF85A66F668D229 /* cuppy_giggle.m4a in Resources */ = {isa = PBXBuildFile; fileRef = AAE8B7CFAA3EB29EF93D8DA8 /* cuppy_giggle.m4a */; };
 		8ADA60761FD71F69006C9BBA /* AllStickerPacksViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8ADA60751FD71F69006C9BBA /* AllStickerPacksViewController.swift */; };
 /* End PBXBuildFile section */
 
@@ -196,6 +199,9 @@
 		8AC234A22146F65400E3667B /* 17_Cuppy_tired.png */ = {isa = PBXFileReference; explicitFileType = compiled; path = 17_Cuppy_tired.png; sourceTree = "<group>"; };
 		8AC235032149FA2F00E3667B /* 11_Cuppy_upset.png */ = {isa = PBXFileReference; explicitFileType = compiled; path = 11_Cuppy_upset.png; sourceTree = "<group>"; };
 		8ACB6A971FE9CB7700A564BB /* Limits.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Limits.swift; sourceTree = "<group>"; };
+		B74A45AF97FBA3E3D644295D /* SoundData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundData.swift; sourceTree = "<group>"; };
+		506E9DB45113A7AFD138C20C /* cuppy_chime.opus */ = {isa = PBXFileReference; lastKnownFileType = file; path = cuppy_chime.opus; sourceTree = "<group>"; };
+		AAE8B7CFAA3EB29EF93D8DA8 /* cuppy_giggle.m4a */ = {isa = PBXFileReference; lastKnownFileType = file; path = cuppy_giggle.m4a; sourceTree = "<group>"; };
 		8ADA60751FD71F69006C9BBA /* AllStickerPacksViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AllStickerPacksViewController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -250,6 +256,7 @@
 			children = (
 				8A22EE031F9A9F40003A7F21 /* AppDelegate.swift */,
 				8ACB6A971FE9CB7700A564BB /* Limits.swift */,
+				B74A45AF97FBA3E3D644295D /* SoundData.swift */,
 				8A40BE641FB122B3003AD704 /* StickerPack.swift */,
 				8AB5951A20C1FC440076625E /* ImageData.swift */,
 				8AB5951820C1FC130076625E /* Sticker.swift */,
@@ -320,6 +327,8 @@
 				8AC234932146F65100E3667B /* 23_Cuppy_greentea.png */,
 				8AC234992146F65200E3667B /* 24_Cuppy_phone.png */,
 				8AC2349D2146F65300E3667B /* 25_Cuppy_battery.png */,
+				506E9DB45113A7AFD138C20C /* cuppy_chime.opus */,
+				AAE8B7CFAA3EB29EF93D8DA8 /* cuppy_giggle.m4a */,
 			);
 			name = SampleStickers;
 			sourceTree = "<group>";
@@ -479,6 +488,8 @@
 				8AC234BB2146F65500E3667B /* 17_Cuppy_tired.png in Resources */,
 				8AC234BA2146F65500E3667B /* 20_Cuppy_disgusting.png in Resources */,
 				8A18E33D1FBA793F0082201D /* sticker_packs.wasticker in Resources */,
+				60AE1742EC8A0062E5EC0287 /* cuppy_chime.opus in Resources */,
+				C5D6F6776DF85A66F668D229 /* cuppy_giggle.m4a in Resources */,
 				8AC234A62146F65500E3667B /* 15_Cuppy_bluescreen.png in Resources */,
 				8AC234AC2146F65500E3667B /* 23_Cuppy_greentea.png in Resources */,
 			);
@@ -500,6 +511,7 @@
 				8A18E33F1FBA7DC50082201D /* WebPManager.swift in Sources */,
 				8ADA60761FD71F69006C9BBA /* AllStickerPacksViewController.swift in Sources */,
 				8ACB6A981FE9CB7700A564BB /* Limits.swift in Sources */,
+				7DC65736BB7BAE0038C33516 /* SoundData.swift in Sources */,
 				8A40BE651FB122B3003AD704 /* StickerPack.swift in Sources */,
 				8A6001CC20298225001EC448 /* GradientView.swift in Sources */,
 				8A0A6DCD1FE9F1CE00110AF2 /* UIAlertController+Additions.swift in Sources */,

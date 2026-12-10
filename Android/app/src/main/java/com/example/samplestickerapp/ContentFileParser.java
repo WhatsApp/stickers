@@ -29,6 +29,7 @@ class ContentFileParser {
     private static final String FIELD_STICKER_IMAGE_FILE = "image_file";
     private static final String FIELD_STICKER_EMOJIS = "emojis";
     private static final String FIELD_STICKER_ACCESSIBILITY_TEXT = "accessibility_text";
+    private static final String FIELD_STICKER_SOUND_FILE = "sound_file";
 
     @NonNull
     static List<StickerPack> parseStickerPacks(@NonNull InputStream contentsInputStream) throws IOException, IllegalStateException {
@@ -165,6 +166,7 @@ class ContentFileParser {
             reader.beginObject();
             String imageFile = null;
             String accessibilityText = null;
+            String soundFile = null;
             List<String> emojis = new ArrayList<>(StickerPackValidator.EMOJI_MAX_LIMIT);
             while (reader.hasNext()) {
                 final String key = reader.nextName();
@@ -181,6 +183,8 @@ class ContentFileParser {
                     reader.endArray();
                 } else if (FIELD_STICKER_ACCESSIBILITY_TEXT.equals(key)) {
                     accessibilityText = reader.nextString();
+                } else if (FIELD_STICKER_SOUND_FILE.equals(key)) {
+                    soundFile = reader.nextString();
                 } else {
                     throw new IllegalStateException("unknown field in json: " + key);
                 }
@@ -195,7 +199,15 @@ class ContentFileParser {
             if (imageFile.contains("..") || imageFile.contains("/")) {
                 throw new IllegalStateException("the file name should not contain .. or / to prevent directory traversal, image file is:" + imageFile);
             }
-            stickerList.add(new Sticker(imageFile, emojis, accessibilityText));
+            if (!TextUtils.isEmpty(soundFile)) {
+                if (!StickerPackValidator.isSupportedSoundFileName(soundFile)) {
+                    throw new IllegalStateException("sound files for stickers should be .opus (Ogg Opus) or .m4a (AAC) files, sound file is: " + soundFile);
+                }
+                if (soundFile.contains("..") || soundFile.contains("/")) {
+                    throw new IllegalStateException("the file name should not contain .. or / to prevent directory traversal, sound file is:" + soundFile);
+                }
+            }
+            stickerList.add(new Sticker(imageFile, emojis, accessibilityText, soundFile));
         }
         reader.endArray();
         return stickerList;

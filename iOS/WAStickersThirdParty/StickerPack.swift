@@ -28,6 +28,11 @@ enum StickerPackError: Error {
     case staticStickerPackWithAnimatedStickers
     case staticStickerAccessibilityTextTooLong
     case animatedStickerAccessibilityTextTooLong
+    case unsupportedSoundFormat(String)
+    case soundTooBig(Int64)
+    case soundTooLong(Double)
+    case invalidSound
+    case soundHasEditList
 }
 
 /**
@@ -150,17 +155,19 @@ class StickerPack {
      *  - Parameter filename: file name of the sticker (png or webp).
      *  - Parameter emojis: emojis associated with the sticker.
      *  - Parameter accessibilityText: accessibility text associated with the sticker.
+     *  - Parameter soundFileName: optional file name of the sticker's sound (opus or m4a).
      *
      *  - Throws:
      - .stickersNumOutsideAllowableRange if current number of stickers is not withing limits
      - .animatedStickerPackWithStaticStickers if an animated pack contains static stickers
      - .staticStickerPackWithAnimatedStickers if a static pack contains animated stickers
-     - All exceptions from Sticker(contentsOfFile:emojis:)
+     - All exceptions from Sticker(contentsOfFile:emojis:accessibilityText:soundFileName:)
      */
     func addSticker(
         contentsOfFile filename: String,
         emojis: [String]?,
-        accessibilityText: String?
+        accessibilityText: String?,
+        soundFileName: String? = nil
     ) throws {
         guard stickers.count <= Limits.MaxStickersPerPack else {
             throw StickerPackError.stickersNumOutsideAllowableRange
@@ -169,7 +176,8 @@ class StickerPack {
         let sticker: Sticker = try Sticker(
             contentsOfFile: filename,
             emojis: emojis,
-            accessibilityText: accessibilityText
+            accessibilityText: accessibilityText,
+            soundFileName: soundFileName
         )
 
         guard sticker.imageData.animated == self.animated else {
@@ -190,18 +198,20 @@ class StickerPack {
      *  - Parameter type: extension type of the data (png or webp)
      *  - Parameter emojis: emojis associated with the sticker.
      *  - Parameter accessibilityText: accessibility text associated with the sticker.
+     *  - Parameter soundData: optional sound of the sticker (Ogg Opus or M4A data).
      *
      *  - Throws:
      - .stickersNumOutsideAllowableRange if current number of stickers is not withing limits
      - .animatedStickerPackWithStaticStickers if an animated pack contains static stickers
      - .staticStickerPackWithAnimatedStickers if a static pack contains animated stickers
-     - All exceptions from Sticker(imageData:type:emojis:)
+     - All exceptions from Sticker(imageData:type:emojis:accessibilityText:soundData:)
      */
     func addSticker(
         imageData: Data,
         type: ImageDataExtension,
         emojis: [String]?,
-        accessibilityText: String?
+        accessibilityText: String?,
+        soundData: Data? = nil
     ) throws {
         guard stickers.count <= Limits.MaxStickersPerPack else {
             throw StickerPackError.stickersNumOutsideAllowableRange
@@ -211,7 +221,8 @@ class StickerPack {
             imageData: imageData,
             type: type,
             emojis: emojis,
-            accessibilityText: accessibilityText
+            accessibilityText: accessibilityText,
+            soundData: soundData
         )
 
         guard sticker.imageData.animated == self.animated else {
@@ -256,6 +267,11 @@ class StickerPack {
 
                 stickerDict["emojis"] = sticker.emojis
                 stickerDict["accessibility_text"] = sticker.accessibilityText
+
+                // Optional. The sound's bytes, base64-encoded. Omit the key for a sticker without a sound.
+                if let soundData = sticker.soundData {
+                    stickerDict["sound_data"] = soundData.data.base64EncodedString()
+                }
 
                 stickersArray.append(stickerDict)
             }
