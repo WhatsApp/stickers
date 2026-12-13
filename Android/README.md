@@ -55,6 +55,7 @@ Sticker sounds need WhatsApp for Android version 2.26.48.10 or above. To test im
 * Sounds must be Opus audio in an Ogg container with the `.opus` extension, or AAC audio in an MP4 container with the `.m4a` extension. The extension must match the file's actual format.
 * We recommend Opus (`.opus`) sounds. They work the same way in WhatsApp for Android and iOS.
 * `.m4a` sounds must not contain an edit list. Many encoders add one by default; with ffmpeg, pass `-use_editlist 0` as in the example below.
+* `.opus` sounds must not have gaps in their timestamps (Ogg granule positions). Some filters, such as ffmpeg's `loudnorm`, can create them; adding `aresample=48000:async=1:first_pts=0` after them, as in the example below, fills the gaps.
 * Each sound must be 1MB or smaller. We recommend 100KB or smaller: a 10-second mono Opus sound at 32 kbps is about 40KB.
 * Each sound must be 10 seconds or shorter. Short sounds work best.
 * We recommend mono audio with normalized loudness, so your sounds aren't much louder or quieter than other stickers.
@@ -64,7 +65,7 @@ Sticker sounds need WhatsApp for Android version 2.26.48.10 or above. To test im
 You can create a sound file with [ffmpeg](https://ffmpeg.org/), for example:
 
 ```
-ffmpeg -i input.wav -ac 1 -ar 48000 -af loudnorm -c:a libopus -b:a 32k -map_metadata -1 my_sound.opus
+ffmpeg -i input.wav -ac 1 -af "loudnorm,aresample=48000:async=1:first_pts=0" -c:a libopus -b:a 32k -map_metadata -1 my_sound.opus
 ffmpeg -i input.wav -ac 1 -af loudnorm -c:a aac -b:a 64k -use_editlist 0 -map_metadata -1 my_sound.m4a
 ```
 
