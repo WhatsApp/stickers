@@ -70,7 +70,7 @@ class SoundData {
      *  - Throws:
      - .invalidSound if the data is empty, is not the declared format, or its duration can't be read
      - .unsupportedSoundFormat if the data is neither Ogg Opus nor M4A
-     - .soundTooBig if the sound is above the supported limit (1,000,000 bytes)
+     - .soundTooBig if the sound is above the supported limit (256KB)
      - .soundTooLong if the sound is longer than the supported duration
      - .soundHasEditList if an M4A sound contains an edit list
      */
