@@ -48,7 +48,7 @@ class StickerPackValidator {
     private static final int ANIMATED_STICKER_FRAME_DURATION_MIN = 8;
     private static final int ANIMATED_STICKER_TOTAL_DURATION_MAX = 10 * 1000; //ms
     static final int SOUND_FILE_NAME_CHAR_COUNT_MAX = 128;
-    static final long SOUND_FILE_SIZE_MAX_BYTES = 1_000_000;
+    static final long SOUND_FILE_SIZE_MAX_BYTES = 256 * KB_IN_BYTES;
     static final int SOUND_DURATION_MAX_MS = 10 * 1000;
     private static final String SOUND_OPUS_EXTENSION = ".opus";
     private static final String SOUND_M4A_EXTENSION = ".m4a";
