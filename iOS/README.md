@@ -76,6 +76,7 @@ ffmpeg -i input.wav -ac 1 -af "loudnorm,aresample=48000:async=1:first_pts=0" -c:
 
 #### Known issues
 * WhatsApp for iOS doesn't accept `.opus` sounds that have gaps in their timestamps. Encode them without gaps (with ffmpeg, add `aresample=48000:async=1:first_pts=0` after `loudnorm`, as in the example above).
+* In WhatsApp for iOS versions before 2.26.49, stickers with `.m4a` sounds may not play their sound when tapped in a chat, even though the sound plays when adding the pack. To support those versions, use Opus (`.opus`) sounds.
 
 Only use sounds you created or have the rights to use.
 
