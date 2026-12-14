@@ -74,6 +74,9 @@ ffmpeg -i input.wav -ac 1 -af loudnorm -c:a aac -b:a 64k -use_editlist 0 -map_me
 ffmpeg -i input.wav -ac 1 -af "loudnorm,aresample=48000:async=1:first_pts=0" -c:a libopus -b:a 32k -map_metadata -1 my_sound.opus
 ```
 
+#### Known issues
+* WhatsApp for iOS doesn't accept `.opus` sounds that have gaps in their timestamps. Encode them without gaps (with ffmpeg, add `aresample=48000:async=1:first_pts=0` after `loudnorm`, as in the example above).
+
 Only use sounds you created or have the rights to use.
 
 ## How to use the sample app
